@@ -1,6 +1,0 @@
-<resources>
-    <string name="keyboard_privacy_intro"><b>本应用不联网。</b>输入和诊断在本机处理。附带键盘操作默认关闭。</string>
-    <string name="keyboard_privacy_local">键盘在本机处理按键、候选和联想。个人词库学习默认开启，可在输入法设置中关闭学习或清空个人词库。</string>
-    <string name="keyboard_privacy_diagnostic">键盘崩溃时，本机会保留一份基础日志，包括时间、应用和 Android 版本、线程名、错误类型及调用栈。只有你主动开启附带键盘操作，日志才可能包含普通文本框最近 %1$d 次按键和选词。应用按输入框的系统标记跳过密码、数字、电话、邮箱、网址和标记为私密的字段。普通文本框中的同类内容仍可能被记录。可在设置中查看或删除日志。</string>
-    <string name="keyboard_privacy_external">应用不申请联网权限，不会上传输入、词库或诊断记录。只有你主动复制报告或通过邮件应用发送反馈，内容才会交给其他应用。</string>
-</resources>
