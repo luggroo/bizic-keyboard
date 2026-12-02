@@ -1,0 +1,26 @@
+name: Apply reviewed IPA snapshot
+on:
+  push:
+    branches:
+      - fix/southern-hbar-ipa
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/southern-hbar-ipa
+      - name: Apply and verify snapshot
+        run: |
+          git apply .github/tian-snapshot.patch
+          sha256sum learning-content/learning.zip | cut -d ' ' -f1 > learning-content/learning.sha256
+          python3 -m unittest qa.test_learning_snapshot
+          rm .github/tian-snapshot.patch .github/workflows/apply-tian-snapshot.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add learning-content/learning.zip learning-content/learning.sha256 .github/tian-snapshot.patch .github/workflows/apply-tian-snapshot.yml
+          git commit -m "Apply reviewed southern IPA offline snapshot"
+          git push origin HEAD:fix/southern-hbar-ipa
