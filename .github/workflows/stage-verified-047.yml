@@ -2,6 +2,7 @@ name: Stage the signed 0.4.7 APKs
 
 on: workflow_dispatch
 permissions:
+  actions: read
   contents: write
 
 jobs:
@@ -18,8 +19,8 @@ jobs:
           set -euo pipefail
           api=https://api.github.com/repos/luggroo/bizic-dictionary/actions/artifacts
           cd "$RUNNER_TEMP"
-          curl -fsSL --retry 3 "$api/15665915312/zip" -o apks.zip
-          curl -fsSL --retry 3 "$api/15664817005/zip" -o demo.zip
+          curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$api/15665915312/zip" -o apks.zip
+          curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$api/15664817005/zip" -o demo.zip
           mkdir assets
           cd assets
           files=(bizic-cipu-0.4.7-academy-handwriting.apk bizic-cipu-0.4.7-academy-typing.apk
