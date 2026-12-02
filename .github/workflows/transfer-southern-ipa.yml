@@ -16,4 +16,4 @@ jobs:
           git bundle verify transfer/southern-ipa-keyboard.bundle
           git fetch transfer/southern-ipa-keyboard.bundle refs/heads/fix/southern-hbar-ipa
           test "$(git rev-parse FETCH_HEAD)" = 5d4c3c4d77a3e804a591809c1f36910b98e4d123
-          git push origin FETCH_HEAD:refs/heads/fix/southern-hbar-ipa
+          git push origin FETCH_HEAD:refs/heads/fix/southern-hbar-ipa-reviewed
