@@ -1,0 +1,55 @@
+name: Provision platform Android signing
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  provision:
+    if: github.repository == 'luggroo/bizic-keyboard' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: platform-signing-setup
+    env:
+      GH_HOST: github.com
+      GH_TOKEN: ${{ secrets.BIZIC_PLATFORM_ENV_TOKEN }}
+      TARGET_ENV: android-release
+    steps:
+      - name: Verify the destination and restrict release credentials to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?Missing the temporary destination environment token}"
+          # The repository ID survives the planned rename.
+          target=$(gh api repositories/1228189660 --jq .full_name)
+          case "$target" in luggroo/bizic-dictionary|luggroo/bizic-platform) ;; *) exit 1 ;; esac
+          env_api="repos/$target/environments/$TARGET_ENV"
+          entries=$(gh api --paginate --slurp "repos/$target/environments?per_page=100")
+          if ! jq -e --arg name "$TARGET_ENV" 'any(.[].environments[]; .name == $name)' <<< "$entries" >/dev/null; then
+            gh api -X PUT "$env_api" --input - --silent <<'JSON'
+          {"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}
+          JSON
+          fi
+          gh api "$env_api" | jq -e '.deployment_branch_policy.custom_branch_policies == true' >/dev/null
+          policies="$env_api/deployment-branch-policies"
+          rules=$(gh api --paginate --slurp "$policies?per_page=100")
+          if jq -e '[.[].branch_policies[]] | length == 0' <<< "$rules" >/dev/null; then
+            gh api -X POST "$policies" -f name=main -f type=branch --silent
+          fi
+          gh api --paginate --slurp "$policies?per_page=100" |
+            jq -e '[.[].branch_policies[] | {name, type}] == [{"name":"main","type":"branch"}]' >/dev/null
+          echo "SIGNING_DESTINATION=$target" >> "$GITHUB_ENV"
+      - name: Encrypt the four existing signing values for the verified environment
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          keys=(ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD)
+          for key in "${keys[@]}"; do
+            if [[ -z "${!key}" ]]; then echo "Missing source secret $key" >&2; exit 1; fi
+          done
+          for key in "${keys[@]}"; do
+            printf '%s' "${!key}" | gh secret set "$key" --repo "$SIGNING_DESTINATION" --env "$TARGET_ENV"
+          done
