@@ -32,8 +32,8 @@ jobs:
           c7cb26b2d1e3bddce3aa6b8aee92853a58e273d0daf7754e10e2feaa62f15969  bizic-cipu-0.4.7-academy-typing.apk
           d028c10e67adcc022f835a0fc75c90942ffd2c72cdcc125c6bb936d303c358ad  bizic-cipu-0.4.7-keyboard-handwriting.apk
           12ac29314f70936c219e154212cd73455a00b7de75dde96c0036022c84e56742  bizic-cipu-0.4.7-keyboard-typing.apk
-          85ae0a49788f73d2768f36283ee97146f55cd5d9ee77231d1d29de4770c15  shange-demo.zip
+          85ae0a49788f73d2768f36283ee97146f55cd5d9cd9ee77231d1d29de4770c15  shange-demo.zip
           SUMS
-          sha256sum -c SHA256SUMS
+          sha256sum --strict -c SHA256SUMS
           test "$(gh api "repos/$GITHUB_REPOSITORY/releases/467022400" --jq '.draft and .tag_name == "v0.4.7"')" = true
           gh release upload v0.4.7 "${files[@]}" shange-demo.zip SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
