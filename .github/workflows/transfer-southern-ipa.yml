@@ -1,15 +1,17 @@
 name: Transfer reviewed southern IPA commit
 on:
-  push:
-    branches: [transfer/southern-ipa-commit]
+  pull_request:
+    branches: [main]
 permissions:
   contents: write
 jobs:
   transfer:
+    if: github.head_ref == 'transfer/southern-ipa-commit'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: transfer/southern-ipa-commit
           fetch-depth: 0
       - name: Verify and push prepared commit
         run: |
